@@ -1,11 +1,19 @@
 version: "3.9"
 
+# Named volume keeps metrics, logs, traces and Grafana state across
+# `docker compose down` and container recreation.
+volumes:
+  lgtm_data:
+
 services:
   lgtm:
     image: grafana/otel-lgtm:1.4.0
     container_name: lgtm
+    volumes:
+      # Every component in the image writes under /data.
+      - lgtm_data:/data
     ports:
-      - "3000:3000"   # Grafana
-      - "4317:4317"   # OTLP gRPC
-      - "4318:4318"   # OTLP HTTP
-    restart: unless-stopped 
+      - "${UI_BIND:-127.0.0.1}:3000:3000"   # Grafana
+      - "${OTLP_BIND:-127.0.0.1}:4317:4317"   # OTLP gRPC
+      - "${OTLP_BIND:-127.0.0.1}:4318:4318"   # OTLP HTTP
+    restart: unless-stopped

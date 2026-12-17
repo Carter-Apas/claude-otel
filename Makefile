@@ -1,6 +1,10 @@
 # Claude Code Observability Stack
 .PHONY: help up down logs restart clean validate-config
 
+# Settings live in .env (see .env.example). Docker Compose reads the same file.
+-include .env
+OTLP_BIND ?= 127.0.0.1
+
 help: ## Show this help message
 	@echo "Claude Code Observability Stack"
 	@echo "================================"
@@ -14,8 +18,7 @@ up: ## Start the observability stack
 	@echo "✅ Stack started!"
 	@echo "📊 Grafana: http://localhost:3000 (admin/admin)"
 	@echo "🔍 Prometheus: http://localhost:9090"
-	@echo "📄 Loki: http://localhost:3100"
-
+	@echo "📥 OTLP: $(OTLP_BIND):4317 (gRPC), $(OTLP_BIND):4318 (HTTP)"
 
 down: ## Stop the observability stack
 	@echo "🛑 Stopping Claude Code observability stack..."
@@ -39,10 +42,9 @@ logs-prometheus: ## Show Prometheus logs
 logs-grafana: ## Show Grafana logs
 	docker compose logs -f grafana
 
-clean: ## Clean up containers and volumes
+clean: ## Remove this stack's containers and volumes (deletes stored metrics and logs)
 	@echo "🧹 Cleaning up..."
 	docker compose down -v
-	docker system prune -f
 	@echo "✅ Cleanup complete!"
 
 
@@ -69,27 +71,26 @@ status: ## Show stack status
 	@echo "🌐 Service URLs:"
 	@echo "  Grafana:      http://localhost:3000"
 	@echo "  Prometheus:   http://localhost:9090"
-	@echo "  Loki:         http://localhost:3100"
-
-	@echo "  Collector:    http://localhost:4317 (gRPC), http://localhost:4318 (HTTP)"
+	@echo "  Collector:    http://$(OTLP_BIND):4317 (gRPC), http://$(OTLP_BIND):4318 (HTTP)"
 
 setup-claude: ## Display Claude Code telemetry setup instructions
 	@echo "🤖 Claude Code Telemetry Setup"
 	@echo "==============================="
 	@echo ""
-	@echo "To enable telemetry in Claude Code, set these environment variables:"
+	@echo "Copy the env block from claude-settings.example.json into the project's"
+	@echo ".claude/settings.local.json, or set these environment variables:"
 	@echo ""
 	@echo "export CLAUDE_CODE_ENABLE_TELEMETRY=1"
 	@echo "export OTEL_METRICS_EXPORTER=otlp"
 	@echo "export OTEL_LOGS_EXPORTER=otlp"
 	@echo "export OTEL_EXPORTER_OTLP_PROTOCOL=grpc"
-	@echo "export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317"
+	@echo "export OTEL_EXPORTER_OTLP_ENDPOINT=http://$(OTLP_BIND):4317"
 	@echo ""
 	@echo "For debugging (faster export intervals):"
 	@echo "export OTEL_METRIC_EXPORT_INTERVAL=10000"
 	@echo "export OTEL_LOGS_EXPORT_INTERVAL=5000"
 	@echo ""
-	@echo "Then run: claude"
+	@echo "Claude Code reads these at startup, so restart running sessions."
 
 demo-metrics: ## Generate demo metrics for testing
 	@echo "🎯 This would generate demo metrics if Claude Code was running"

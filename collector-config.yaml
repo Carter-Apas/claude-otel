@@ -11,12 +11,17 @@ processors:
   resource:
     attributes:
       - key: environment
-        value: "production"
+        value: "development"
         action: upsert
 
 exporters:
   prometheus:
     endpoint: "0.0.0.0:8889"
+    # Copy resource attributes (the ones each session sets in
+    # OTEL_RESOURCE_ATTRIBUTES, such as devcontainer and host) onto every
+    # metric as labels, so dashboards can filter by them.
+    resource_to_telemetry_conversion:
+      enabled: true
 
   debug:
     verbosity: normal
