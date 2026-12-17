@@ -1,13 +1,16 @@
 apiVersion: 1
 
+# The dashboard refers to each datasource by uid, so the uids are fixed here.
 datasources:
   - name: prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
     isDefault: true
 
   - name: loki
+    uid: loki
     type: loki
     access: proxy
     url: http://loki:3100
