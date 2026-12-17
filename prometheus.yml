@@ -1,6 +1,14 @@
 global:
   scrape_interval: 15s
 
+# Caps on stored metrics. Prometheus deletes the oldest data once either
+# limit is reached, so the prometheus_data volume stays under the size.
+storage:
+  tsdb:
+    retention:
+      time: 15d
+      size: 5GB
+
 scrape_configs:
   - job_name: 'otel-collector'
     static_configs:

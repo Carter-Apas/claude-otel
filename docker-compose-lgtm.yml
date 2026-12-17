@@ -1,5 +1,3 @@
-version: "3.9"
-
 # Named volume keeps metrics, logs, traces and Grafana state across
 # `docker compose down` and container recreation.
 volumes:
@@ -7,8 +5,14 @@ volumes:
 
 services:
   lgtm:
-    image: grafana/otel-lgtm:1.4.0
+    image: grafana/otel-lgtm:latest
     container_name: lgtm
+    environment:
+      # Caps on what the volume can hold. Prometheus deletes the oldest metrics
+      # past 15 days or 5GB. Loki has no size cap, so it deletes logs older
+      # than LOKI_RETENTION (see .env.example).
+      - PROMETHEUS_EXTRA_ARGS=--storage.tsdb.retention.time=15d --storage.tsdb.retention.size=5GB
+      - LOKI_EXTRA_ARGS=-compactor.retention-enabled=true -compactor.delete-request-store=filesystem -store.retention=${LOKI_RETENTION:-720h}
     volumes:
       # Every component in the image writes under /data.
       - lgtm_data:/data
